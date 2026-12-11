@@ -6,57 +6,907 @@
 <title>Report This Agent — Kayce Higgins, NPN 22209528</title>
 <meta name="description" content="One tap sends a report to the Colorado Division of Insurance about an agent teaching others to fake a house fire to bypass call screening.">
 <style>
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; background: #0f1420; color: #eef1f6; line-height: 1.55; padding: 22px 16px 48px; }
-  .wrap { max-width: 620px; margin: 0 auto; }
-  h1 { font-size: 1.5rem; line-height: 1.28; margin-bottom: 12px; }
-  p { margin-bottom: 12px; color: #c9d2e0; }
-  strong { color: #eef1f6; }
-  blockquote { border-left: 3px solid #ffd166; padding: 4px 0 4px 12px; margin: 12px 0; color: #eef1f6; font-style: italic; }
-  .send { display: block; width: 100%; text-align: center; text-decoration: none; font-weight: 800; font-size: 1.3rem; padding: 22px 18px; border-radius: 14px; margin: 20px 0 8px; background: #ffd166; color: #141414; box-shadow: 0 4px 18px rgba(255,209,102,.35); }
-  .sendhint { text-align: center; font-size: .92rem; color: #93a1bb; margin-bottom: 18px; }
-  .alt { display: block; width: 100%; text-align: center; text-decoration: none; font-weight: 600; font-size: 1rem; padding: 13px 16px; border-radius: 12px; margin: 10px 0; background: #2b3a5f; color: #eef1f6; border: 1px solid #3d528a; cursor: pointer; }
-  .fact { background: #182034; border: 1px solid #263354; border-radius: 12px; padding: 14px 16px; margin: 18px 0; }
-  .fact p { margin-bottom: 6px; color: #eef1f6; }
-  .fact p:last-child { margin-bottom: 0; }
-  a { color: #6cb2ff; }
-  .note { font-size: .9rem; color: #93a1bb; }
-  #copied { display: none; text-align: center; color: #8be28b; font-weight: 600; margin: 4px 0 8px; }
-  h2 { font-size: 1.02rem; margin: 24px 0 8px; color: #ffd166; }
-  ul { margin: 0 0 12px 20px; color: #c9d2e0; }
+  :root {
+    color-scheme: dark;
+    /* OpenSauce brand palette + dark navy-ink canvas */
+    --ink-deep: #0b131e;
+    --ink: #14202e;
+    --ink-mid: #1a293b;
+    --cream: #fff1dc;
+    --pearl: #fffaf0;
+    --khaki: #e4cfaf;
+    --khaki-deep: #cbb089;
+    --bot-blue: #2fa8ff;
+    --sky-text: #82cbff;
+    --bot-pink: #f6a8c1;
+    --pink-pop: #ef6fa5;
+    --pink-text: #f9b8cf;
+
+    /* Text tokens (all >= 7:1 on dark glass) */
+    --text-primary: #fffaf0;
+    --text-body: #e5dccf;
+    --text-muted: #c2cfe0;
+
+    /* Glass surfaces (darkened backing for crisp contrast over bubbles) */
+    --glass-bg: rgba(18, 30, 46, 0.68);
+    --glass-bg-elevated: rgba(21, 34, 52, 0.74);
+    --glass-row: rgba(15, 25, 39, 0.64);
+    --glass-row-hover: rgba(26, 42, 63, 0.8);
+    --glass-border: rgba(255, 241, 220, 0.2);
+    --glass-border-strong: rgba(255, 250, 240, 0.32);
+    --specular-top: rgba(255, 250, 240, 0.34);
+
+    /* Status & focus */
+    --focus-ring: #82cbff;
+    --status-ok: #9be7b0;
+    --status-err: #ffb3c6;
+
+    /* Gradient color space progressive enhancement */
+    --in-oklab: ;
+  }
+
+  @supports (background: linear-gradient(in oklab, white, black)) {
+    :root {
+      --in-oklab: in oklab;
+    }
+  }
+
+  *, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  html {
+    background-color: var(--ink-deep);
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    min-height: 100svh;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    color: var(--text-primary);
+    background-color: var(--ink-deep);
+    background-image:
+      radial-gradient(62% 48% at 14% 8%, rgba(47, 168, 255, 0.17), transparent 70%),
+      radial-gradient(58% 46% at 88% 22%, rgba(239, 111, 165, 0.15), transparent 72%),
+      radial-gradient(64% 52% at 22% 86%, rgba(228, 207, 175, 0.11), transparent 70%),
+      linear-gradient(180deg var(--in-oklab), #0c1420 0%, #14202e 52%, #0e1724 100%);
+    background-attachment: fixed;
+    line-height: 1.5;
+    overflow-x: clip;
+    padding: 24px 16px 48px;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Ambient OpenSauce bubbles (pure CSS, compositor-only transforms, reduced-motion safe) */
+  .bubbles {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    overflow: hidden;
+  }
+
+  .bubble {
+    position: absolute;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 250, 240, 0.24);
+    box-shadow:
+      inset 0 2px 10px rgba(255, 250, 240, 0.22),
+      inset -8px -10px 22px rgba(11, 19, 30, 0.24);
+    will-change: transform;
+  }
+
+  .bubble::after {
+    content: "";
+    position: absolute;
+    top: 16%;
+    left: 20%;
+    width: 24%;
+    height: 16%;
+    border-radius: 50%;
+    background: rgba(255, 250, 240, 0.34);
+    transform: rotate(-28deg);
+  }
+
+  .bubble--1 {
+    width: 164px;
+    height: 164px;
+    top: -32px;
+    right: -24px;
+    border-color: rgba(246, 168, 193, 0.34);
+    background: radial-gradient(circle at 32% 28%, rgba(246, 168, 193, 0.42), rgba(239, 111, 165, 0.18) 58%, rgba(239, 111, 165, 0.03) 100%);
+    opacity: 0.62;
+  }
+
+  .bubble--2 {
+    width: 124px;
+    height: 124px;
+    top: 14%;
+    left: -28px;
+    border-color: rgba(130, 203, 255, 0.34);
+    background: radial-gradient(circle at 32% 28%, rgba(47, 168, 255, 0.42), rgba(47, 168, 255, 0.16) 60%, rgba(47, 168, 255, 0.03) 100%);
+    opacity: 0.6;
+  }
+
+  .bubble--3 {
+    width: 88px;
+    height: 88px;
+    top: 44%;
+    right: 6%;
+    border-color: rgba(255, 241, 220, 0.32);
+    background: radial-gradient(circle at 32% 28%, rgba(255, 241, 220, 0.38), rgba(228, 207, 175, 0.18) 60%, rgba(228, 207, 175, 0.03) 100%);
+    opacity: 0.56;
+  }
+
+  .bubble--4 {
+    width: 144px;
+    height: 144px;
+    bottom: 10%;
+    left: -22px;
+    border-color: rgba(246, 168, 193, 0.3);
+    background: radial-gradient(circle at 32% 28%, rgba(246, 168, 193, 0.36), rgba(239, 111, 165, 0.15) 60%, rgba(239, 111, 165, 0.03) 100%);
+    opacity: 0.54;
+  }
+
+  .bubble--5 {
+    width: 72px;
+    height: 72px;
+    top: 28%;
+    right: 16%;
+    border-color: rgba(130, 203, 255, 0.3);
+    background: radial-gradient(circle at 32% 28%, rgba(47, 168, 255, 0.36), rgba(47, 168, 255, 0.14) 62%, transparent 100%);
+    opacity: 0.52;
+  }
+
+  .bubble--6 {
+    width: 112px;
+    height: 112px;
+    bottom: -20px;
+    right: 10%;
+    border-color: rgba(255, 241, 220, 0.3);
+    background: radial-gradient(circle at 32% 28%, rgba(255, 241, 220, 0.36), rgba(228, 207, 175, 0.16) 62%, transparent 100%);
+    opacity: 0.54;
+  }
+
+  .bubble--7 {
+    width: 196px;
+    height: 196px;
+    top: 52%;
+    left: 50%;
+    margin-left: -98px;
+    border-color: rgba(246, 168, 193, 0.2);
+    background: radial-gradient(circle at 35% 30%, rgba(47, 168, 255, 0.24), rgba(239, 111, 165, 0.16) 58%, transparent 100%);
+    opacity: 0.42;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .bubble--1 { animation: floatA 22s ease-in-out infinite; }
+    .bubble--2 { animation: floatB 26s ease-in-out infinite; }
+    .bubble--3 { animation: floatC 19s ease-in-out infinite; }
+    .bubble--4 { animation: floatB 28s ease-in-out infinite reverse; }
+    .bubble--5 { animation: floatA 17s ease-in-out infinite reverse; }
+    .bubble--6 { animation: floatC 24s ease-in-out infinite; }
+    .bubble--7 { animation: floatA 30s ease-in-out infinite; }
+  }
+
+  @keyframes floatA {
+    0%, 100% { transform: translate3d(0, 0, 0); }
+    50% { transform: translate3d(-10px, 14px, 0); }
+  }
+
+  @keyframes floatB {
+    0%, 100% { transform: translate3d(0, 0, 0); }
+    50% { transform: translate3d(12px, -12px, 0); }
+  }
+
+  @keyframes floatC {
+    0%, 100% { transform: translate3d(0, 0, 0); }
+    50% { transform: translate3d(-8px, -10px, 0); }
+  }
+
+  /* Layout shell */
+  .page {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 540px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+
+  /* Reusable iOS liquid-glass card */
+  .glass {
+    position: relative;
+    background:
+      linear-gradient(180deg var(--in-oklab), rgba(255, 250, 240, 0.09) 0%, rgba(255, 250, 240, 0.02) 48%, rgba(11, 19, 30, 0.08) 100%),
+      var(--glass-bg);
+    -webkit-backdrop-filter: blur(22px) saturate(165%);
+    backdrop-filter: blur(22px) saturate(165%);
+    border: 1px solid var(--glass-border);
+    border-radius: 26px;
+    box-shadow:
+      inset 0 1px 0 var(--specular-top),
+      inset 0 -1px 0 rgba(11, 19, 30, 0.35),
+      0 14px 36px rgba(6, 12, 20, 0.44),
+      0 2px 8px rgba(6, 12, 20, 0.28);
+  }
+
+  /* Primary above-the-fold stack */
+  .hero {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .hero-copy {
+    padding: 4px 4px 0;
+  }
+
+  h1 {
+    font-size: clamp(1.875rem, 7.6vw, 2.5rem);
+    font-weight: 800;
+    line-height: 1.08;
+    letter-spacing: -0.03em;
+    color: var(--text-primary);
+    text-wrap: balance;
+  }
+
+  .subline {
+    margin-top: 12px;
+    font-size: 1rem;
+    line-height: 1.48;
+    color: var(--text-body);
+    text-wrap: pretty;
+    max-width: 48ch;
+  }
+
+  /* Giant liquid-glass Send CTA */
+  .cta-wrap {
+    margin-top: 4px;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+
+  .send-btn {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: 100%;
+    min-block-size: 68px;
+    padding: 18px 24px;
+    border-radius: 24px;
+    text-decoration: none;
+    font-size: 1.25rem;
+    font-weight: 800;
+    letter-spacing: -0.015em;
+    line-height: 1.2;
+    color: var(--ink);
+    background: linear-gradient(
+      180deg var(--in-oklab),
+      rgba(255, 248, 236, 0.97) 0%,
+      rgba(241, 221, 191, 0.93) 56%,
+      rgba(228, 203, 168, 0.92) 100%
+    );
+    -webkit-backdrop-filter: blur(18px) saturate(180%);
+    backdrop-filter: blur(18px) saturate(180%);
+    border: 1px solid rgba(255, 252, 245, 0.88);
+    box-shadow:
+      inset 0 2px 0 rgba(255, 255, 255, 0.95),
+      inset 0 -2px 8px rgba(154, 118, 76, 0.26),
+      0 14px 36px rgba(239, 111, 165, 0.24),
+      0 6px 22px rgba(47, 168, 255, 0.2),
+      0 4px 12px rgba(6, 12, 20, 0.48);
+    transition: transform 160ms ease-out, box-shadow 180ms ease-out, filter 160ms ease-out;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  @media (hover: hover) {
+    .send-btn:hover {
+      transform: translateY(-2px);
+      filter: brightness(1.03);
+      box-shadow:
+        inset 0 2px 0 rgba(255, 255, 255, 1),
+        inset 0 -2px 8px rgba(154, 118, 76, 0.24),
+        0 18px 42px rgba(239, 111, 165, 0.3),
+        0 8px 26px rgba(47, 168, 255, 0.24),
+        0 6px 14px rgba(6, 12, 20, 0.52);
+    }
+  }
+
+  .send-btn:active {
+    transform: scale(0.985);
+  }
+
+  .send-icon {
+    filter: drop-shadow(0 1px 2px rgba(20, 32, 46, 0.42));
+  }
+
+  .cta-caption {
+    text-align: center;
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: var(--text-muted);
+    padding: 0 8px;
+  }
+
+  /* 1-2-3 glass chips */
+  .steps {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .step-chip {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-block-size: 50px;
+    padding: 12px 13px;
+    border-radius: 20px;
+    background:
+      linear-gradient(180deg var(--in-oklab), rgba(255, 250, 240, 0.08) 0%, rgba(255, 250, 240, 0.02) 100%),
+      var(--glass-bg);
+    -webkit-backdrop-filter: blur(20px) saturate(160%);
+    backdrop-filter: blur(20px) saturate(160%);
+    border: 1px solid var(--glass-border);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 250, 240, 0.28),
+      0 8px 22px rgba(6, 12, 20, 0.34);
+  }
+
+  .step-num {
+    flex: none;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.75rem;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    border: 1px solid rgba(255, 250, 240, 0.32);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4);
+  }
+
+  .step-chip--blue .step-num {
+    background: rgba(47, 168, 255, 0.24);
+    color: #b7e2ff;
+  }
+
+  .step-chip--pink .step-num {
+    background: rgba(239, 111, 165, 0.24);
+    color: #ffd0e0;
+  }
+
+  .step-chip--khaki .step-num {
+    background: rgba(228, 207, 175, 0.24);
+    color: var(--cream);
+  }
+
+  .step-icon {
+    flex: none;
+    font-size: 0.9375rem;
+    line-height: 1;
+  }
+
+  .step-text {
+    font-size: 0.875rem;
+    font-weight: 600;
+    line-height: 1.3;
+    color: var(--text-primary);
+    letter-spacing: -0.015em;
+  }
+
+  @media (min-width: 420px) {
+    .step-chip {
+      gap: 10px;
+      min-block-size: 52px;
+      padding: 12px 16px;
+      border-radius: 22px;
+    }
+
+    .step-num {
+      width: 26px;
+      height: 26px;
+      font-size: 0.8125rem;
+    }
+
+    .step-icon {
+      font-size: 1rem;
+    }
+
+    .step-text {
+      font-size: 0.9375rem;
+    }
+  }
+
+  /* Fallbacks row (de-emphasized, >= 48px touch targets) */
+  .fallbacks-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0;
+    margin-bottom: -8px;
+  }
+
+  .fallbacks {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0 4px;
+  }
+
+  .fallback-action {
+    appearance: none;
+    background: transparent;
+    border: none;
+    font: inherit;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: var(--text-muted);
+    text-decoration: underline;
+    text-decoration-color: rgba(194, 207, 224, 0.45);
+    text-underline-offset: 4px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-block-size: 48px;
+    padding: 0 4px;
+    border-radius: 14px;
+    transition: color 150ms ease, text-decoration-color 150ms ease, background-color 150ms ease;
+  }
+
+  @media (min-width: 420px) {
+    .fallbacks {
+      gap: 4px 6px;
+    }
+
+    .fallback-action {
+      font-size: 0.875rem;
+      padding: 0 8px;
+    }
+  }
+
+  @media (hover: hover) {
+    .fallback-action:hover {
+      color: var(--text-primary);
+      text-decoration-color: var(--text-primary);
+      background-color: rgba(255, 250, 240, 0.06);
+    }
+  }
+
+  .fallback-action:active {
+    color: var(--cream);
+  }
+
+  .fallback-sep {
+    color: rgba(194, 207, 224, 0.55);
+    font-size: 0.875rem;
+    user-select: none;
+  }
+
+  @media (max-width: 419px) {
+    .fallback-sep {
+      display: none;
+    }
+  }
+
+  .copy-status {
+    min-block-size: 20px;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--status-ok);
+    opacity: 0;
+    transition: opacity 160ms ease;
+    text-align: center;
+  }
+
+  .copy-status.is-visible {
+    opacity: 1;
+  }
+
+  .copy-status.is-error {
+    color: var(--status-err);
+  }
+
+  /* Fact strip (one muted glass bar) */
+  .fact-strip {
+    padding: 12px 16px;
+    border-radius: 22px;
+    font-size: 0.8125rem;
+    line-height: 1.55;
+    color: var(--text-muted);
+    text-align: center;
+  }
+
+  .fact-strip strong {
+    color: var(--text-primary);
+    font-weight: 700;
+  }
+
+  .fact-strip .dot {
+    color: rgba(228, 207, 175, 0.55);
+    margin: 0 4px;
+  }
+
+  .nowrap {
+    white-space: nowrap;
+  }
+
+  .fact-evidence {
+    display: block;
+    margin-top: 2px;
+  }
+
+  .fact-links {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+  }
+
+  .inline-link {
+    color: var(--sky-text);
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-color: rgba(130, 203, 255, 0.45);
+    text-underline-offset: 3px;
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 48px;
+    padding: 0 6px;
+    margin: -14px 0;
+    border-radius: 10px;
+    transition: color 150ms ease, text-decoration-color 150ms ease;
+  }
+
+  @media (hover: hover) {
+    .inline-link:hover {
+      color: var(--pearl);
+      text-decoration-color: var(--pearl);
+    }
+  }
+
+  /* Watch the evidence glass video panel */
+  .evidence {
+    margin-top: 16px;
+    padding: 22px 20px 20px;
+    border-radius: 28px;
+    background:
+      linear-gradient(180deg var(--in-oklab), rgba(255, 250, 240, 0.1) 0%, rgba(255, 250, 240, 0.02) 45%, rgba(11, 19, 30, 0.1) 100%),
+      var(--glass-bg-elevated);
+  }
+
+  .evidence-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 14px;
+    padding: 0 2px;
+  }
+
+  .evidence h2 {
+    font-size: 1.1875rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+    color: var(--text-primary);
+    text-wrap: balance;
+  }
+
+  .evidence-count {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--khaki);
+    white-space: nowrap;
+  }
+
+  .reel-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .reel-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-block-size: 68px;
+    padding: 12px 16px;
+    border-radius: 20px;
+    text-decoration: none;
+    color: var(--text-primary);
+    background:
+      linear-gradient(180deg var(--in-oklab), rgba(255, 250, 240, 0.07) 0%, rgba(255, 250, 240, 0.01) 100%),
+      var(--glass-row);
+    border: 1px solid rgba(255, 241, 220, 0.18);
+    box-shadow: inset 0 1px 0 rgba(255, 250, 240, 0.24);
+    transition: background-color 160ms ease, border-color 160ms ease, transform 160ms ease;
+  }
+
+  @media (hover: hover) {
+    .reel-row:hover {
+      background:
+        linear-gradient(180deg var(--in-oklab), rgba(255, 250, 240, 0.11) 0%, rgba(255, 250, 240, 0.03) 100%),
+        var(--glass-row-hover);
+      border-color: var(--glass-border-strong);
+      transform: translateY(-1px);
+    }
+  }
+
+  .reel-row:active {
+    transform: scale(0.99);
+  }
+
+  .play-badge {
+    flex: none;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.9375rem;
+    padding-left: 2px;
+    border: 1px solid rgba(255, 250, 240, 0.34);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.45),
+      0 6px 16px rgba(6, 12, 20, 0.35);
+  }
+
+  .reel-row--pink .play-badge {
+    background: linear-gradient(145deg var(--in-oklab), rgba(246, 168, 193, 0.36), rgba(239, 111, 165, 0.22));
+    color: var(--pearl);
+  }
+
+  .reel-row--blue .play-badge {
+    background: linear-gradient(145deg var(--in-oklab), rgba(47, 168, 255, 0.36), rgba(22, 104, 180, 0.26));
+    color: var(--pearl);
+  }
+
+  .reel-meta {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .reel-title {
+    font-size: 1rem;
+    font-weight: 700;
+    line-height: 1.25;
+    color: var(--text-primary);
+  }
+
+  .reel-sub {
+    font-size: 0.8125rem;
+    line-height: 1.3;
+    color: var(--text-muted);
+  }
+
+  .reel-arrow {
+    flex: none;
+    font-size: 1.0625rem;
+    color: var(--khaki);
+    opacity: 0.9;
+  }
+
+  /* Footer */
+  footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0 4px;
+    text-align: center;
+    font-size: 0.8125rem;
+    color: var(--text-muted);
+    padding: 4px 8px 8px;
+  }
+
+  .footer-sep {
+    color: rgba(228, 207, 175, 0.55);
+  }
+
+  @media (max-width: 399px) {
+    .footer-sep {
+      display: none;
+    }
+  }
+
+  .phone-link {
+    color: var(--text-primary);
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-color: rgba(228, 207, 175, 0.5);
+    text-underline-offset: 3px;
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 48px;
+    padding: 0 6px;
+    border-radius: 10px;
+  }
+
+  @media (hover: hover) {
+    .phone-link:hover {
+      color: var(--cream);
+      text-decoration-color: var(--cream);
+    }
+  }
+
+  /* High-contrast keyboard focus indicator */
+  :where(a:any-link, button):focus-visible {
+    outline: 3px solid var(--focus-ring);
+    outline-offset: 3px;
+  }
+
+  /* Forced Colors Mode (Windows High Contrast) fallback */
+  @media (forced-colors: active) {
+    .bubbles {
+      display: none;
+    }
+
+    .glass,
+    .step-chip,
+    .send-btn,
+    .reel-row {
+      border: 1px solid CanvasText;
+      box-shadow: none;
+      backdrop-filter: none;
+    }
+
+    .send-btn {
+      background: ButtonFace;
+      color: ButtonText;
+    }
+
+    :where(a:any-link, button):focus-visible {
+      outline: 3px solid Highlight;
+    }
+  }
+
+  /* Desktop breathing room */
+  @media (min-width: 640px) {
+    body {
+      padding: 48px 24px 64px;
+    }
+
+    .page {
+      gap: 28px;
+    }
+
+    .hero {
+      gap: 18px;
+    }
+
+    .send-btn {
+      min-block-size: 72px;
+      font-size: 1.3125rem;
+    }
+
+    .evidence {
+      padding: 24px;
+    }
+  }
 </style>
 </head>
 <body>
-<div class="wrap">
-  <h1>🔥 A life insurance agent is teaching other agents to fake a house fire to get past your call screening.</h1>
-  <p>On December 4, 2026, Colorado life insurance producer <strong>Kayce Higgins</strong> posted public how-to videos showing agents how to defeat Google call screening. When the screener asks for her name, she doesn't give it — she claims an emergency:</p>
-  <blockquote>"Gregory, your house, it's on fire."</blockquote>
-  <p>When the alarmed consumer picks up, she keeps going — "this is a hot matter" — and pivots into a life insurance pitch. Then she posted it as training for other agents. Twice.</p>
-
-  <a class="send" href="mailto:DORA_Insurance@state.co.us?subject=Producer%20conduct%20concern%20-%20Kayce%20Higgins%2C%20NPN%2022209528&amp;body=Hello%2C%0A%0AI%20am%20writing%20to%20report%20conduct%20by%20Colorado%20life%20insurance%20producer%20Kayce%20Higgins%20%28NPN%2022209528%2C%20affiliated%20with%20Freedom%20Life%20Sales%29.%0A%0AOn%20December%204%2C%202026%2C%20she%20posted%20public%20instructional%20videos%20on%20Instagram%20%28%40kaycesells%29%20teaching%20other%20agents%20how%20to%20bypass%20Google%20call%20screening%3A%20when%20the%20screening%20service%20asks%20for%20her%20name%2C%20she%20falsely%20claims%20a%20consumer%27s%20house%20is%20on%20fire%20%28%22Gregory%2C%20your%20house%2C%20it%27s%20on%20fire%22%29%2C%20then%20pitches%20life%20insurance%20once%20the%20alarmed%20consumer%20answers.%0A%0AThe%20videos%3A%0Ahttps%3A//www.instagram.com/reel/DgiwDzZNiAK/%0Ahttps%3A//www.instagram.com/reel/DgislpuNDbG/%0A%0ATeaching%20producers%20to%20use%20a%20fake%20emergency%20to%20defeat%20a%20consumer%27s%20call%20screening%20is%20a%20deceptive%20practice%20in%20the%20business%20of%20insurance.%20Please%20review%20her%20conduct.%0A%0AThank%20you%2C%0A%5BYour%20name%5D">✉️ TAP TO SEND THE REPORT</a>
-  <p class="sendhint">Opens your email app with the report to the Colorado Division of Insurance already written — just press Send.</p>
-
-  <button class="alt" onclick="copyText()">📋 Copy the report text instead</button>
-  <div id="copied">✅ Copied — paste it anywhere</div>
-  <a class="alt" href="https://doi.colorado.gov/file-a-complaint">🏛️ File formally at the Colorado DOI portal</a>
-
-  <div class="fact">
-    <p><strong>Who:</strong> Kayce Higgins — Instagram @kaycesells</p>
-    <p><strong>License ID (NPN):</strong> 22209528</p>
-    <p><strong>State:</strong> Colorado (Denver) · <strong>Agency:</strong> Freedom Life Sales</p>
-    <p><strong>Evidence:</strong> <a href="https://www.instagram.com/reel/DgiwDzZNiAK/">Reel 1</a> · <a href="https://www.instagram.com/reel/DgislpuNDbG/">Reel 2</a></p>
+  <div class="bubbles" aria-hidden="true">
+    <span class="bubble bubble--1"></span>
+    <span class="bubble bubble--2"></span>
+    <span class="bubble bubble--3"></span>
+    <span class="bubble bubble--4"></span>
+    <span class="bubble bubble--5"></span>
+    <span class="bubble bubble--6"></span>
+    <span class="bubble bubble--7"></span>
   </div>
 
-  <p class="note">💡 <strong>Make it yours:</strong> the Division asks people to write in their own words. Add a sentence or two of your own before you send — it makes your report stronger.</p>
-  <p class="note">📞 Prefer to call? Colorado DOI Consumer Services: 303-894-7490 (Mon–Fri, 8–5 MT).</p>
+  <div class="page">
+    <header class="hero-copy">
+      <h1>She teaches agents to fake a house fire.</h1>
+      <p class="subline">A licensed life insurance agent posted this as training. Report it in under a minute — no account, no forms.</p>
+    </header>
 
-  <h2>Why this matters</h2>
-  <ul>
-    <li>Call screening exists so you decide who gets your attention. A fake fire defeats it by panic.</li>
-    <li>She's not just doing it — she's training other agents to do it, as recruiting content.</li>
-    <li>Insurance is a licensed, trust-based business. Deceptive acts are exactly what licensing law exists to police (Colorado: C.R.S. § 10-3-1104, § 10-2-801).</li>
-  </ul>
-</div>
+    <main class="hero">
+      <div class="cta-wrap">
+        <a
+          class="send-btn"
+          aria-describedby="send-caption"
+          href="mailto:DORA_Insurance@state.co.us?subject=Producer%20conduct%20concern%20-%20Kayce%20Higgins%2C%20NPN%2022209528&amp;body=Hello%2C%0A%0AI%20am%20writing%20to%20report%20conduct%20by%20Colorado%20life%20insurance%20producer%20Kayce%20Higgins%20%28NPN%2022209528%2C%20affiliated%20with%20Freedom%20Life%20Sales%29.%0A%0AOn%20December%204%2C%202026%2C%20she%20posted%20public%20instructional%20videos%20on%20Instagram%20%28%40kaycesells%29%20teaching%20other%20agents%20how%20to%20bypass%20Google%20call%20screening%3A%20when%20the%20screening%20service%20asks%20for%20her%20name%2C%20she%20falsely%20claims%20a%20consumer%27s%20house%20is%20on%20fire%20%28%22Gregory%2C%20your%20house%2C%20it%27s%20on%20fire%22%29%2C%20then%20pitches%20life%20insurance%20once%20the%20alarmed%20consumer%20answers.%0A%0AThe%20videos%3A%0Ahttps%3A//www.instagram.com/reel/DgiwDzZNiAK/%0Ahttps%3A//www.instagram.com/reel/DgislpuNDbG/%0A%0ATeaching%20producers%20to%20use%20a%20fake%20emergency%20to%20defeat%20a%20consumer%27s%20call%20screening%20is%20a%20deceptive%20practice%20in%20the%20business%20of%20insurance.%20Please%20review%20her%20conduct.%0A%0AThank%20you%2C%0A%5BYour%20name%5D"
+        >
+          <span class="send-icon" aria-hidden="true">✉️</span>
+          <span>Send the report</span>
+        </a>
+        <p id="send-caption" class="cta-caption">Opens your email app with everything filled in. Just press Send.</p>
+      </div>
+
+      <ol class="steps" role="list">
+        <li class="step-chip step-chip--blue">
+          <span class="step-num" aria-hidden="true">1</span>
+          <span class="step-icon" aria-hidden="true">👀</span>
+          <span class="step-text">Watch what she teaches</span>
+        </li>
+        <li class="step-chip step-chip--pink">
+          <span class="step-num" aria-hidden="true">2</span>
+          <span class="step-icon" aria-hidden="true">👆</span>
+          <span class="step-text">Tap send — the email writes itself</span>
+        </li>
+        <li class="step-chip step-chip--khaki">
+          <span class="step-num" aria-hidden="true">3</span>
+          <span class="step-icon" aria-hidden="true">✅</span>
+          <span class="step-text">Press send in your mail app. Done.</span>
+        </li>
+      </ol>
+
+      <div class="fallbacks-wrap">
+        <div class="fallbacks">
+          <button type="button" id="copy-btn" class="fallback-action">Copy the report text</button>
+          <span class="fallback-sep" aria-hidden="true">·</span>
+          <a class="fallback-action" href="https://doi.colorado.gov/file-a-complaint" target="_blank" rel="noopener noreferrer">File at the Colorado DOI portal</a>
+        </div>
+        <span id="copy-status" class="copy-status" role="status"></span>
+      </div>
+
+      <div class="glass fact-strip">
+        <strong class="nowrap">Kayce Higgins</strong> <span class="dot" aria-hidden="true">·</span> <span class="nowrap">@kaycesells</span> <span class="dot" aria-hidden="true">·</span> <span class="nowrap">NPN 22209528</span> <span class="dot" aria-hidden="true">·</span> <span class="nowrap">Freedom Life Sales, Colorado</span>
+        <span class="fact-evidence">Evidence:
+        <span class="fact-links">
+          <a class="inline-link" href="https://www.instagram.com/reel/DgiwDzZNiAK/" target="_blank" rel="noopener noreferrer">Reel 1</a>
+          <span aria-hidden="true">/</span>
+          <a class="inline-link" href="https://www.instagram.com/reel/DgislpuNDbG/" target="_blank" rel="noopener noreferrer">Reel 2</a>
+        </span></span>
+      </div>
+
+      <!-- VIDEO EMBED SLOT: replace this section's inner panel with the embed iframe when the Drive/YouTube link lands -->
+      <section class="glass evidence">
+        <div class="evidence-head">
+          <h2>Watch the evidence</h2>
+          <span class="evidence-count">2 Reels</span>
+        </div>
+        <ul class="reel-list" role="list">
+          <li>
+            <a class="reel-row reel-row--pink" href="https://www.instagram.com/reel/DgiwDzZNiAK/" target="_blank" rel="noopener noreferrer">
+              <span class="play-badge" aria-hidden="true">▶</span>
+              <span class="reel-meta">
+                <span class="reel-title">Reel 1</span>
+                <span class="reel-sub">Instagram · @kaycesells</span>
+              </span>
+              <span class="reel-arrow" aria-hidden="true">↗</span>
+            </a>
+          </li>
+          <li>
+            <a class="reel-row reel-row--blue" href="https://www.instagram.com/reel/DgislpuNDbG/" target="_blank" rel="noopener noreferrer">
+              <span class="play-badge" aria-hidden="true">▶</span>
+              <span class="reel-meta">
+                <span class="reel-title">Reel 2</span>
+                <span class="reel-sub">Instagram · @kaycesells</span>
+              </span>
+              <span class="reel-arrow" aria-hidden="true">↗</span>
+            </a>
+          </li>
+        </ul>
+      </section>
+    </main>
+
+    <footer>
+      <span>Colorado DOI Consumer Services</span><span class="footer-sep" aria-hidden="true">·</span><a class="phone-link" href="tel:303-894-7490">303-894-7490</a>
+    </footer>
+  </div>
+
 <script>
 const TEMPLATE = `Hello,
 
@@ -72,11 +922,77 @@ Teaching producers to use a fake emergency to defeat a consumer's call screening
 
 Thank you,
 [Your name]`;
-function copyText() {
-  navigator.clipboard.writeText(TEMPLATE).then(() => {
-    document.getElementById('copied').style.display = 'block';
+
+(() => {
+  const button = document.getElementById('copy-btn');
+  const status = document.getElementById('copy-status');
+  let timer = null;
+  let lastMessage = '';
+
+  function legacyCopy(text) {
+    const previousFocus = document.activeElement;
+    const field = Object.assign(document.createElement('textarea'), { value: text });
+    field.setAttribute('readonly', '');
+    field.style.cssText = 'position:fixed;inset-block-start:0;opacity:0';
+    document.body.append(field);
+    field.select();
+    try {
+      return document.execCommand('copy');
+    } finally {
+      field.remove();
+      previousFocus?.focus({ preventScroll: true });
+    }
+  }
+
+  function announce(ok) {
+    clearTimeout(timer);
+    button.removeAttribute('data-copied');
+    button.removeAttribute('data-failed');
+    status.classList.remove('is-visible', 'is-error');
+
+    let message = ok ? 'Copied — paste it anywhere' : 'Copy failed';
+    if (message === lastMessage) message += '\u00A0';
+    lastMessage = message;
+
+    status.textContent = '';
+    void button.offsetWidth;
+    button.setAttribute(ok ? 'data-copied' : 'data-failed', '');
+    if (!ok) status.classList.add('is-error');
+
+    requestAnimationFrame(() => {
+      status.textContent = message;
+      status.classList.add('is-visible');
+    });
+
+    timer = setTimeout(() => {
+      button.removeAttribute('data-copied');
+      button.removeAttribute('data-failed');
+      status.classList.remove('is-visible', 'is-error');
+      status.textContent = '';
+    }, 2600);
+  }
+
+  button.addEventListener('click', async () => {
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(TEMPLATE);
+      } else if (!legacyCopy(TEMPLATE)) {
+        throw new Error('Copy failed');
+      }
+      announce(true);
+    } catch {
+      try {
+        if (legacyCopy(TEMPLATE)) {
+          announce(true);
+        } else {
+          announce(false);
+        }
+      } catch {
+        announce(false);
+      }
+    }
   });
-}
+})();
 </script>
 </body>
 </html>
