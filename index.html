@@ -564,6 +564,18 @@
   }
   .mini-pill:active { transform: scale(0.98); }
 
+
+  /* In-app browser banner (shown only inside IG/FB/TikTok browsers) */
+  .inapp-banner {
+    padding: 16px 18px; border-radius: 22px;
+    background: linear-gradient(180deg var(--in-oklab), rgba(239, 111, 165, 0.16) 0%, rgba(47, 168, 255, 0.1) 100%), var(--glass-bg-elevated);
+    border: 1px solid var(--glass-border-strong);
+    box-shadow: inset 0 1px 0 var(--specular-top), 0 10px 28px rgba(6, 12, 20, 0.4);
+  }
+  .inapp-title { font-size: 1rem; font-weight: 800; margin-bottom: 6px; }
+  .inapp-text { font-size: 0.875rem; line-height: 1.5; color: var(--text-body); }
+  .inapp-chrome { margin-top: 12px; }
+
   /* Fact strip (one muted glass bar) */
   .fact-strip {
     padding: 12px 16px;
@@ -894,6 +906,11 @@
   </div>
 
   <div class="page">
+    <div id="inapp-banner" class="inapp-banner" hidden>
+      <p class="inapp-title">📱 You're inside Instagram's browser</p>
+      <p class="inapp-text">Its built-in browser blocks the Gmail button. For one-tap sending, tap <strong>⋯</strong> (top right) → <strong>Open in external browser</strong>. Or just use the copy buttons below — they work right here.</p>
+      <a id="open-chrome" class="mini-pill inapp-chrome" href="intent://jcolesrolemodel.github.io/#Intent;scheme=https;package=com.android.chrome;end" hidden>Open in Chrome</a>
+    </div>
     <header class="hero-copy">
       <h1>She teaches agents to fake a house fire.</h1>
       <p class="subline">A licensed life insurance agent posted this as training. Report it in under a minute — no account, no forms.</p>
@@ -906,8 +923,6 @@
           id="gmail-btn"
           aria-describedby="send-caption"
           href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=DORA_Insurance%40state.co.us&amp;su=Producer%20conduct%20concern%20-%20Kayce%20Higgins%2C%20NPN%2022209528&amp;body=Hello%2C%0A%0AI%20am%20writing%20to%20report%20conduct%20by%20Colorado%20life%20insurance%20producer%20Kayce%20Higgins%20%28NPN%2022209528%2C%20affiliated%20with%20Freedom%20Life%20Sales%29.%0A%0AOn%20December%204%2C%202026%2C%20she%20posted%20public%20instructional%20videos%20on%20Instagram%20%28%40kaycesells%29%20teaching%20other%20agents%20how%20to%20bypass%20Google%20call%20screening%3A%20when%20the%20screening%20service%20asks%20for%20her%20name%2C%20she%20falsely%20claims%20a%20consumer%27s%20house%20is%20on%20fire%20%28%22Gregory%2C%20your%20house%2C%20it%27s%20on%20fire%22%29%2C%20then%20pitches%20life%20insurance%20once%20the%20alarmed%20consumer%20answers.%0A%0AThe%20videos%3A%0Ahttps%3A//www.instagram.com/reel/DgiwDzZNiAK/%0Ahttps%3A//www.instagram.com/reel/DgislpuNDbG/%0A%0AI%20have%20also%20saved%20a%20full%20screen%20recording%20of%20both%20posts%2C%20so%20the%20evidence%20is%20preserved%20even%20if%20she%20deletes%20the%20originals%3A%0Ahttps%3A//drive.google.com/file/d/1PG2eydegaAF-9ZMWuEYajTcLq1XPReq8/view%0A%0ATeaching%20producers%20to%20use%20a%20fake%20emergency%20to%20defeat%20a%20consumer%27s%20call%20screening%20is%20a%20deceptive%20practice%20in%20the%20business%20of%20insurance.%20Please%20review%20her%20conduct.%0A%0AThank%20you%2C%0A%5BYour%20name%5D"
-          target="_blank"
-          rel="noopener noreferrer"
         >
           <span class="send-icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="52 42 88 66" style="height:26px;width:auto;display:block" aria-hidden="true"><path fill="#4285f4" d="M58 108h14V74L52 59v43c0 3.32 2.69 6 6 6"/><path fill="#34a853" d="M120 108h14c3.32 0 6-2.69 6-6V59l-20 15"/><path fill="#fbbc04" d="M120 48v26l20-15v-8c0-7.42-8.47-11.65-14.4-7.2"/><path fill="#ea4335" d="M72 74V48l24 18 24-18v26L96 92"/><path fill="#c5221f" d="M52 51v8l20 15V48l-5.6-4.2c-5.94-4.45-14.4-.22-14.4 7.2"/></svg></span>
           <span>Send with Gmail</span>
@@ -1013,19 +1028,36 @@ Thank you,
 const GMAIL_APP_URL = 'googlegmail://co?to=DORA_Insurance%40state.co.us&subject=Producer%20conduct%20concern%20-%20Kayce%20Higgins%2C%20NPN%2022209528&body=Hello%2C%0A%0AI%20am%20writing%20to%20report%20conduct%20by%20Colorado%20life%20insurance%20producer%20Kayce%20Higgins%20%28NPN%2022209528%2C%20affiliated%20with%20Freedom%20Life%20Sales%29.%0A%0AOn%20December%204%2C%202026%2C%20she%20posted%20public%20instructional%20videos%20on%20Instagram%20%28%40kaycesells%29%20teaching%20other%20agents%20how%20to%20bypass%20Google%20call%20screening%3A%20when%20the%20screening%20service%20asks%20for%20her%20name%2C%20she%20falsely%20claims%20a%20consumer%27s%20house%20is%20on%20fire%20%28%22Gregory%2C%20your%20house%2C%20it%27s%20on%20fire%22%29%2C%20then%20pitches%20life%20insurance%20once%20the%20alarmed%20consumer%20answers.%0A%0AThe%20videos%3A%0Ahttps%3A%2F%2Fwww.instagram.com%2Freel%2FDgiwDzZNiAK%2F%0Ahttps%3A%2F%2Fwww.instagram.com%2Freel%2FDgislpuNDbG%2F%0A%0AI%20have%20also%20saved%20a%20full%20screen%20recording%20of%20both%20posts%2C%20so%20the%20evidence%20is%20preserved%20even%20if%20she%20deletes%20the%20originals%3A%0Ahttps%3A%2F%2Fdrive.google.com%2Ffile%2Fd%2F1PG2eydegaAF-9ZMWuEYajTcLq1XPReq8%2Fview%0A%0ATeaching%20producers%20to%20use%20a%20fake%20emergency%20to%20defeat%20a%20consumer%27s%20call%20screening%20is%20a%20deceptive%20practice%20in%20the%20business%20of%20insurance.%20Please%20review%20her%20conduct.%0A%0AThank%20you%2C%0A%5BYour%20name%5D';
 const GMAIL_WEB_URL = 'https://mail.google.com/mail/?view=cm&fs=1&to=DORA_Insurance%40state.co.us&su=Producer%20conduct%20concern%20-%20Kayce%20Higgins%2C%20NPN%2022209528&body=Hello%2C%0A%0AI%20am%20writing%20to%20report%20conduct%20by%20Colorado%20life%20insurance%20producer%20Kayce%20Higgins%20%28NPN%2022209528%2C%20affiliated%20with%20Freedom%20Life%20Sales%29.%0A%0AOn%20December%204%2C%202026%2C%20she%20posted%20public%20instructional%20videos%20on%20Instagram%20%28%40kaycesells%29%20teaching%20other%20agents%20how%20to%20bypass%20Google%20call%20screening%3A%20when%20the%20screening%20service%20asks%20for%20her%20name%2C%20she%20falsely%20claims%20a%20consumer%27s%20house%20is%20on%20fire%20%28%22Gregory%2C%20your%20house%2C%20it%27s%20on%20fire%22%29%2C%20then%20pitches%20life%20insurance%20once%20the%20alarmed%20consumer%20answers.%0A%0AThe%20videos%3A%0Ahttps%3A//www.instagram.com/reel/DgiwDzZNiAK/%0Ahttps%3A//www.instagram.com/reel/DgislpuNDbG/%0A%0AI%20have%20also%20saved%20a%20full%20screen%20recording%20of%20both%20posts%2C%20so%20the%20evidence%20is%20preserved%20even%20if%20she%20deletes%20the%20originals%3A%0Ahttps%3A//drive.google.com/file/d/1PG2eydegaAF-9ZMWuEYajTcLq1XPReq8/view%0A%0ATeaching%20producers%20to%20use%20a%20fake%20emergency%20to%20defeat%20a%20consumer%27s%20call%20screening%20is%20a%20deceptive%20practice%20in%20the%20business%20of%20insurance.%20Please%20review%20her%20conduct.%0A%0AThank%20you%2C%0A%5BYour%20name%5D';
 
-// Button 1: try the Gmail app first; if it doesn't open, fall back to Gmail web compose.
+// Detect social in-app browsers (Instagram / Facebook / TikTok), whose
+// built-in browsers block app deep links and new tabs.
+const INAPP = /Instagram|FBAN|FBAV|FB_IAB|TikTok|musical_ly/i.test(navigator.userAgent);
+(() => {
+  if (!INAPP) return;
+  const banner = document.getElementById('inapp-banner');
+  if (banner) banner.hidden = false;
+  if (/Android/i.test(navigator.userAgent)) {
+    const chromeBtn = document.getElementById('open-chrome');
+    if (chromeBtn) chromeBtn.hidden = false;
+  }
+})();
+
+// Button 1: in a real browser, try the Gmail app first and fall back to
+// Gmail web compose in the same tab. Inside an in-app browser, leave the
+// plain link alone — same-tab https is the one navigation it always allows.
 (() => {
   const btn = document.getElementById('gmail-btn');
-  if (!btn) return;
+  if (!btn || INAPP) return;
   btn.addEventListener('click', (e) => {
     e.preventDefault();
-    const start = Date.now();
+    let gone = false;
+    const mark = () => { gone = true; };
+    document.addEventListener('visibilitychange', () => { if (document.hidden) mark(); }, { once: false });
+    window.addEventListener('pagehide', mark, { once: true });
+    window.addEventListener('blur', mark, { once: true });
     window.location.href = GMAIL_APP_URL;
     setTimeout(() => {
-      if (!document.hidden && Date.now() - start < 3000) {
-        window.open(GMAIL_WEB_URL, '_blank', 'noopener');
-      }
-    }, 1600);
+      if (!gone && !document.hidden) window.location.href = GMAIL_WEB_URL;
+    }, 2500);
   });
 })();
 
