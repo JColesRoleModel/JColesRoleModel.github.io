@@ -539,6 +539,31 @@
     color: var(--status-err);
   }
 
+
+  /* Copy pills + action pills (added Dec 11 per Brian's layout) */
+  .copy-block { display: flex; flex-direction: column; gap: 10px; }
+  .copy-row { display: flex; flex-wrap: wrap; gap: 10px; }
+  .copy-pill {
+    flex: 1 1 30%; min-block-size: 52px; padding: 12px 10px; border-radius: 18px;
+    font: inherit; font-size: 0.9375rem; font-weight: 700; cursor: pointer;
+    color: var(--text-primary);
+    background: linear-gradient(180deg var(--in-oklab), rgba(255, 250, 240, 0.1) 0%, rgba(255, 250, 240, 0.03) 100%), var(--glass-bg);
+    -webkit-backdrop-filter: blur(20px) saturate(160%); backdrop-filter: blur(20px) saturate(160%);
+    border: 1px solid var(--glass-border);
+    box-shadow: inset 0 1px 0 rgba(255, 250, 240, 0.28), 0 8px 22px rgba(6, 12, 20, 0.34);
+  }
+  .copy-pill:active { transform: scale(0.98); }
+  .pill-row { display: flex; gap: 10px; }
+  .mini-pill {
+    flex: 1; display: inline-flex; align-items: center; justify-content: center; text-align: center;
+    min-block-size: 52px; padding: 12px 10px; border-radius: 18px; text-decoration: none;
+    font-size: 0.9375rem; font-weight: 700; color: var(--ink);
+    background: linear-gradient(180deg var(--in-oklab), rgba(228, 207, 175, 0.95) 0%, rgba(203, 176, 137, 0.92) 100%);
+    border: 1px solid rgba(255, 252, 245, 0.7);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8), 0 8px 22px rgba(6, 12, 20, 0.35);
+  }
+  .mini-pill:active { transform: scale(0.98); }
+
   /* Fact strip (one muted glass bar) */
   .fact-strip {
     padding: 12px 16px;
@@ -878,6 +903,7 @@
       <div class="cta-wrap">
         <a
           class="send-btn"
+          id="gmail-btn"
           aria-describedby="send-caption"
           href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=DORA_Insurance%40state.co.us&amp;su=Producer%20conduct%20concern%20-%20Kayce%20Higgins%2C%20NPN%2022209528&amp;body=Hello%2C%0A%0AI%20am%20writing%20to%20report%20conduct%20by%20Colorado%20life%20insurance%20producer%20Kayce%20Higgins%20%28NPN%2022209528%2C%20affiliated%20with%20Freedom%20Life%20Sales%29.%0A%0AOn%20December%204%2C%202026%2C%20she%20posted%20public%20instructional%20videos%20on%20Instagram%20%28%40kaycesells%29%20teaching%20other%20agents%20how%20to%20bypass%20Google%20call%20screening%3A%20when%20the%20screening%20service%20asks%20for%20her%20name%2C%20she%20falsely%20claims%20a%20consumer%27s%20house%20is%20on%20fire%20%28%22Gregory%2C%20your%20house%2C%20it%27s%20on%20fire%22%29%2C%20then%20pitches%20life%20insurance%20once%20the%20alarmed%20consumer%20answers.%0A%0AThe%20videos%3A%0Ahttps%3A//www.instagram.com/reel/DgiwDzZNiAK/%0Ahttps%3A//www.instagram.com/reel/DgislpuNDbG/%0A%0AI%20have%20also%20saved%20a%20full%20screen%20recording%20of%20both%20posts%2C%20so%20the%20evidence%20is%20preserved%20even%20if%20she%20deletes%20the%20originals%3A%0Ahttps%3A//drive.google.com/file/d/1PG2eydegaAF-9ZMWuEYajTcLq1XPReq8/view%0A%0ATeaching%20producers%20to%20use%20a%20fake%20emergency%20to%20defeat%20a%20consumer%27s%20call%20screening%20is%20a%20deceptive%20practice%20in%20the%20business%20of%20insurance.%20Please%20review%20her%20conduct.%0A%0AThank%20you%2C%0A%5BYour%20name%5D"
           target="_blank"
@@ -886,13 +912,13 @@
           <span class="send-icon" aria-hidden="true">✉️</span>
           <span>Send the report</span>
         </a>
-        <p id="send-caption" class="cta-caption">Opens Gmail with everything filled in. Just press Send.</p>
+        <p id="send-caption" class="cta-caption">Opens your Gmail app with everything filled in. Just press Send.</p>
         <a
           class="send-btn send-btn--app"
           href="mailto:DORA_Insurance@state.co.us?subject=Producer%20conduct%20concern%20-%20Kayce%20Higgins%2C%20NPN%2022209528&amp;body=Hello%2C%0A%0AI%20am%20writing%20to%20report%20conduct%20by%20Colorado%20life%20insurance%20producer%20Kayce%20Higgins%20%28NPN%2022209528%2C%20affiliated%20with%20Freedom%20Life%20Sales%29.%0A%0AOn%20December%204%2C%202026%2C%20she%20posted%20public%20instructional%20videos%20on%20Instagram%20%28%40kaycesells%29%20teaching%20other%20agents%20how%20to%20bypass%20Google%20call%20screening%3A%20when%20the%20screening%20service%20asks%20for%20her%20name%2C%20she%20falsely%20claims%20a%20consumer%27s%20house%20is%20on%20fire%20%28%22Gregory%2C%20your%20house%2C%20it%27s%20on%20fire%22%29%2C%20then%20pitches%20life%20insurance%20once%20the%20alarmed%20consumer%20answers.%0A%0AThe%20videos%3A%0Ahttps%3A//www.instagram.com/reel/DgiwDzZNiAK/%0Ahttps%3A//www.instagram.com/reel/DgislpuNDbG/%0A%0AI%20have%20also%20saved%20a%20full%20screen%20recording%20of%20both%20posts%2C%20so%20the%20evidence%20is%20preserved%20even%20if%20she%20deletes%20the%20originals%3A%0Ahttps%3A//drive.google.com/file/d/1PG2eydegaAF-9ZMWuEYajTcLq1XPReq8/view%0A%0ATeaching%20producers%20to%20use%20a%20fake%20emergency%20to%20defeat%20a%20consumer%27s%20call%20screening%20is%20a%20deceptive%20practice%20in%20the%20business%20of%20insurance.%20Please%20review%20her%20conduct.%0A%0AThank%20you%2C%0A%5BYour%20name%5D"
         >
           <span class="send-icon" aria-hidden="true">📧</span>
-          <span>Use my email app instead</span>
+          <span>Send with my default email app</span>
         </a>
       </div>
 
@@ -914,17 +940,21 @@
         </li>
       </ol>
 
-      <div class="fallbacks-wrap">
-        <div class="fallbacks">
-          <button type="button" id="copy-btn" class="fallback-action">Copy the report text</button>
-          <span class="fallback-sep" aria-hidden="true">·</span>
-          <a class="fallback-action" href="https://doi.colorado.gov/file-a-complaint" target="_blank" rel="noopener noreferrer">File at the Colorado DOI portal</a>
+      <div class="copy-block">
+        <div class="copy-row">
+          <button type="button" class="copy-pill" data-copy="email">Copy the email address</button>
+          <button type="button" class="copy-pill" data-copy="subject">Copy the subject</button>
+          <button type="button" class="copy-pill" data-copy="body">Copy the body</button>
         </div>
         <span id="copy-status" class="copy-status" role="status"></span>
+        <div class="pill-row">
+          <a class="mini-pill" href="https://doi.colorado.gov/file-a-complaint" target="_blank" rel="noopener noreferrer">Colorado DOI portal</a>
+          <a class="mini-pill" href="tel:3038947490">Call 303-894-7490</a>
+        </div>
       </div>
 
       <div class="glass fact-strip">
-        <strong class="nowrap">Kayce Higgins</strong> <span class="dot" aria-hidden="true">·</span> <span class="nowrap">@kaycesells</span> <span class="dot" aria-hidden="true">·</span> <span class="nowrap">NPN 22209528</span> <span class="dot" aria-hidden="true">·</span> <span class="nowrap">Freedom Life Sales, Colorado</span>
+        <strong class="nowrap">Kayce Higgins</strong> <span class="dot" aria-hidden="true">·</span> <span class="nowrap">@kaycesells</span> <span class="dot" aria-hidden="true">·</span> <span class="nowrap">NPN 22209528</span> <span class="dot" aria-hidden="true">·</span> <span class="nowrap">Freedom Life Sales, Colorado</span> <span class="dot" aria-hidden="true">·</span> <span class="nowrap">@freedomlifesales</span> <span class="dot" aria-hidden="true">·</span> <span class="nowrap">(830) 613-5731</span>
         <span class="fact-evidence">Evidence:
         <span class="fact-links">
           <a class="inline-link" href="https://www.instagram.com/reel/DgiwDzZNiAK/" target="_blank" rel="noopener noreferrer">Reel 1</a>
@@ -933,16 +963,21 @@
         </span></span>
       </div>
 
-      <!-- VIDEO EMBED: Brian's screen recording, Google Drive file 1PG2eydegaAF-9ZMWuEYajTcLq1XPReq8 (added Dec 10, 2026) -->
+      <!-- EVIDENCE LINK: Brian's screen recording on Google Drive, file 1PG2eydegaAF-9ZMWuEYajTcLq1XPReq8 — link only, no embed (Brian, Dec 11, 2026) -->
       <section class="glass evidence">
         <div class="evidence-head">
           <h2>Watch the evidence</h2>
-          <span class="evidence-count">Video + 2 Reels</span>
+          <span class="evidence-count">Recording + 2 Reels</span>
         </div>
         <div class="video-panel">
-          <div class="video-frame">
-            <iframe src="https://drive.google.com/file/d/1PG2eydegaAF-9ZMWuEYajTcLq1XPReq8/preview" title="Screen recording of Kayce Higgins' Instagram reels" loading="lazy" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="no-referrer"></iframe>
-          </div>
+          <a class="reel-row reel-row--pink" href="https://drive.google.com/file/d/1PG2eydegaAF-9ZMWuEYajTcLq1XPReq8/view" target="_blank" rel="noopener noreferrer">
+            <span class="play-badge" aria-hidden="true">▶</span>
+            <span class="reel-meta">
+              <span class="reel-title">Watch the screen recording</span>
+              <span class="reel-sub">Google Drive · saved copy, so it can't be deleted</span>
+            </span>
+            <span class="reel-arrow" aria-hidden="true">↗</span>
+          </a>
           <p class="video-caption">Screen recording of her own posts — saved here in case the originals disappear.</p>
         </div>
         <ul class="reel-list" role="list">
@@ -976,6 +1011,8 @@
   </div>
 
 <script>
+const EMAIL_TO = 'DORA_Insurance@state.co.us';
+const SUBJECT = 'Producer conduct concern - Kayce Higgins, NPN 22209528';
 const TEMPLATE = `Hello,
 
 I am writing to report conduct by Colorado life insurance producer Kayce Higgins (NPN 22209528, affiliated with Freedom Life Sales).
@@ -994,9 +1031,30 @@ Teaching producers to use a fake emergency to defeat a consumer's call screening
 Thank you,
 [Your name]`;
 
+const GMAIL_APP_URL = 'googlegmail://co?to=DORA_Insurance%40state.co.us&subject=Producer%20conduct%20concern%20-%20Kayce%20Higgins%2C%20NPN%2022209528&body=Hello%2C%0A%0AI%20am%20writing%20to%20report%20conduct%20by%20Colorado%20life%20insurance%20producer%20Kayce%20Higgins%20%28NPN%2022209528%2C%20affiliated%20with%20Freedom%20Life%20Sales%29.%0A%0AOn%20December%204%2C%202026%2C%20she%20posted%20public%20instructional%20videos%20on%20Instagram%20%28%40kaycesells%29%20teaching%20other%20agents%20how%20to%20bypass%20Google%20call%20screening%3A%20when%20the%20screening%20service%20asks%20for%20her%20name%2C%20she%20falsely%20claims%20a%20consumer%27s%20house%20is%20on%20fire%20%28%22Gregory%2C%20your%20house%2C%20it%27s%20on%20fire%22%29%2C%20then%20pitches%20life%20insurance%20once%20the%20alarmed%20consumer%20answers.%0A%0AThe%20videos%3A%0Ahttps%3A%2F%2Fwww.instagram.com%2Freel%2FDgiwDzZNiAK%2F%0Ahttps%3A%2F%2Fwww.instagram.com%2Freel%2FDgislpuNDbG%2F%0A%0AI%20have%20also%20saved%20a%20full%20screen%20recording%20of%20both%20posts%2C%20so%20the%20evidence%20is%20preserved%20even%20if%20she%20deletes%20the%20originals%3A%0Ahttps%3A%2F%2Fdrive.google.com%2Ffile%2Fd%2F1PG2eydegaAF-9ZMWuEYajTcLq1XPReq8%2Fview%0A%0ATeaching%20producers%20to%20use%20a%20fake%20emergency%20to%20defeat%20a%20consumer%27s%20call%20screening%20is%20a%20deceptive%20practice%20in%20the%20business%20of%20insurance.%20Please%20review%20her%20conduct.%0A%0AThank%20you%2C%0A%5BYour%20name%5D';
+const GMAIL_WEB_URL = 'https://mail.google.com/mail/?view=cm&fs=1&to=DORA_Insurance%40state.co.us&su=Producer%20conduct%20concern%20-%20Kayce%20Higgins%2C%20NPN%2022209528&body=Hello%2C%0A%0AI%20am%20writing%20to%20report%20conduct%20by%20Colorado%20life%20insurance%20producer%20Kayce%20Higgins%20%28NPN%2022209528%2C%20affiliated%20with%20Freedom%20Life%20Sales%29.%0A%0AOn%20December%204%2C%202026%2C%20she%20posted%20public%20instructional%20videos%20on%20Instagram%20%28%40kaycesells%29%20teaching%20other%20agents%20how%20to%20bypass%20Google%20call%20screening%3A%20when%20the%20screening%20service%20asks%20for%20her%20name%2C%20she%20falsely%20claims%20a%20consumer%27s%20house%20is%20on%20fire%20%28%22Gregory%2C%20your%20house%2C%20it%27s%20on%20fire%22%29%2C%20then%20pitches%20life%20insurance%20once%20the%20alarmed%20consumer%20answers.%0A%0AThe%20videos%3A%0Ahttps%3A//www.instagram.com/reel/DgiwDzZNiAK/%0Ahttps%3A//www.instagram.com/reel/DgislpuNDbG/%0A%0AI%20have%20also%20saved%20a%20full%20screen%20recording%20of%20both%20posts%2C%20so%20the%20evidence%20is%20preserved%20even%20if%20she%20deletes%20the%20originals%3A%0Ahttps%3A//drive.google.com/file/d/1PG2eydegaAF-9ZMWuEYajTcLq1XPReq8/view%0A%0ATeaching%20producers%20to%20use%20a%20fake%20emergency%20to%20defeat%20a%20consumer%27s%20call%20screening%20is%20a%20deceptive%20practice%20in%20the%20business%20of%20insurance.%20Please%20review%20her%20conduct.%0A%0AThank%20you%2C%0A%5BYour%20name%5D';
+
+// Button 1: try the Gmail app first; if it doesn't open, fall back to Gmail web compose.
 (() => {
-  const button = document.getElementById('copy-btn');
+  const btn = document.getElementById('gmail-btn');
+  if (!btn) return;
+  btn.addEventListener('click', (e) => {
+    e.preventDefault();
+    const start = Date.now();
+    window.location.href = GMAIL_APP_URL;
+    setTimeout(() => {
+      if (!document.hidden && Date.now() - start < 3000) {
+        window.open(GMAIL_WEB_URL, '_blank', 'noopener');
+      }
+    }, 1600);
+  });
+})();
+
+// Copy buttons: email address / subject / body.
+(() => {
   const status = document.getElementById('copy-status');
+  const values = { email: EMAIL_TO, subject: SUBJECT, body: TEMPLATE };
+  const labels = { email: 'Email address copied', subject: 'Subject copied', body: 'Body copied — paste it anywhere' };
   let timer = null;
   let lastMessage = '';
 
@@ -1007,61 +1065,41 @@ Thank you,
     field.style.cssText = 'position:fixed;inset-block-start:0;opacity:0';
     document.body.append(field);
     field.select();
-    try {
-      return document.execCommand('copy');
-    } finally {
-      field.remove();
-      previousFocus?.focus({ preventScroll: true });
-    }
+    try { return document.execCommand('copy'); }
+    finally { field.remove(); previousFocus?.focus({ preventScroll: true }); }
   }
 
-  function announce(ok) {
+  function announce(ok, key) {
     clearTimeout(timer);
-    button.removeAttribute('data-copied');
-    button.removeAttribute('data-failed');
     status.classList.remove('is-visible', 'is-error');
-
-    let message = ok ? 'Copied — paste it anywhere' : 'Copy failed';
+    let message = ok ? labels[key] : 'Copy failed';
     if (message === lastMessage) message += '\u00A0';
     lastMessage = message;
-
     status.textContent = '';
-    void button.offsetWidth;
-    button.setAttribute(ok ? 'data-copied' : 'data-failed', '');
     if (!ok) status.classList.add('is-error');
-
     requestAnimationFrame(() => {
       status.textContent = message;
       status.classList.add('is-visible');
     });
-
     timer = setTimeout(() => {
-      button.removeAttribute('data-copied');
-      button.removeAttribute('data-failed');
       status.classList.remove('is-visible', 'is-error');
       status.textContent = '';
     }, 2600);
   }
 
-  button.addEventListener('click', async () => {
-    try {
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        await navigator.clipboard.writeText(TEMPLATE);
-      } else if (!legacyCopy(TEMPLATE)) {
-        throw new Error('Copy failed');
-      }
-      announce(true);
-    } catch {
+  document.querySelectorAll('[data-copy]').forEach((button) => {
+    button.addEventListener('click', async () => {
+      const key = button.getAttribute('data-copy');
+      const text = values[key];
       try {
-        if (legacyCopy(TEMPLATE)) {
-          announce(true);
-        } else {
-          announce(false);
-        }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(text);
+        } else if (!legacyCopy(text)) { throw new Error('Copy failed'); }
+        announce(true, key);
       } catch {
-        announce(false);
+        try { announce(legacyCopy(text), key); } catch { announce(false, key); }
       }
-    }
+    });
   });
 })();
 </script>
