@@ -613,6 +613,41 @@
     white-space: nowrap;
   }
 
+  .video-panel {
+    margin-bottom: 14px;
+  }
+
+  .video-frame {
+    position: relative;
+    width: 100%;
+    max-width: 400px;
+    margin: 0 auto;
+    aspect-ratio: 9 / 16;
+    max-height: 78vh;
+    border-radius: 20px;
+    overflow: hidden;
+    background: rgba(5, 9, 16, 0.55);
+    border: 1px solid rgba(255, 250, 240, 0.16);
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+  }
+
+  .video-frame iframe {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+    display: block;
+  }
+
+  .video-caption {
+    margin-top: 10px;
+    font-size: 0.8125rem;
+    line-height: 1.45;
+    color: var(--text-secondary, #aebdd1);
+    text-align: center;
+  }
+
   .reel-list {
     list-style: none;
     display: flex;
@@ -871,11 +906,17 @@
         </span></span>
       </div>
 
-      <!-- VIDEO EMBED SLOT: replace this section's inner panel with the embed iframe when the Drive/YouTube link lands -->
+      <!-- VIDEO EMBED: Brian's screen recording, Google Drive file 1PG2eydegaAF-9ZMWuEYajTcLq1XPReq8 (added Dec 10, 2026) -->
       <section class="glass evidence">
         <div class="evidence-head">
           <h2>Watch the evidence</h2>
-          <span class="evidence-count">2 Reels</span>
+          <span class="evidence-count">Video + 2 Reels</span>
+        </div>
+        <div class="video-panel">
+          <div class="video-frame">
+            <iframe src="https://drive.google.com/file/d/1PG2eydegaAF-9ZMWuEYajTcLq1XPReq8/preview" title="Screen recording of Kayce Higgins' Instagram reels" loading="lazy" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="no-referrer"></iframe>
+          </div>
+          <p class="video-caption">Screen recording of her own posts — saved here in case the originals disappear.</p>
         </div>
         <ul class="reel-list" role="list">
           <li>
