@@ -565,16 +565,28 @@
   .mini-pill:active { transform: scale(0.98); }
 
 
-  /* In-app browser banner (shown only inside IG/FB/TikTok browsers) */
-  .inapp-banner {
-    padding: 16px 18px; border-radius: 22px;
-    background: linear-gradient(180deg var(--in-oklab), rgba(239, 111, 165, 0.16) 0%, rgba(47, 168, 255, 0.1) 100%), var(--glass-bg-elevated);
-    border: 1px solid var(--glass-border-strong);
-    box-shadow: inset 0 1px 0 var(--specular-top), 0 10px 28px rgba(6, 12, 20, 0.4);
+  /* In-app browser wall (Brian, Dec 11: IG visitors must exit to a real browser) */
+  .inapp-wall {
+    position: fixed; inset: 0; z-index: 50;
+    display: flex; align-items: center; justify-content: center;
+    padding: 20px;
+    background: rgba(7, 12, 20, 0.82);
+    -webkit-backdrop-filter: blur(14px) saturate(140%); backdrop-filter: blur(14px) saturate(140%);
   }
-  .inapp-title { font-size: 1rem; font-weight: 800; margin-bottom: 6px; }
-  .inapp-text { font-size: 0.875rem; line-height: 1.5; color: var(--text-body); }
-  .inapp-chrome { margin-top: 12px; }
+  .inapp-wall[hidden] { display: none; }
+  .inapp-wall-card {
+    width: 100%; max-width: 420px; text-align: center;
+    padding: 28px 22px 24px; border-radius: 28px;
+    background: linear-gradient(180deg var(--in-oklab), rgba(255, 250, 240, 0.1) 0%, rgba(255, 250, 240, 0.02) 55%, rgba(11, 19, 30, 0.1) 100%), var(--glass-bg-elevated);
+    border: 1px solid var(--glass-border-strong);
+    box-shadow: inset 0 1px 0 var(--specular-top), 0 24px 60px rgba(0, 0, 0, 0.5);
+  }
+  .inapp-wall-emoji { font-size: 2.25rem; margin-bottom: 10px; }
+  .inapp-wall-title { font-size: 1.5rem; font-weight: 800; letter-spacing: -0.02em; margin-bottom: 10px; }
+  .inapp-wall-text { font-size: 0.9375rem; line-height: 1.55; color: var(--text-body); margin-bottom: 20px; }
+  .inapp-wall-btn { margin-bottom: 18px; }
+  .inapp-wall-ios { font-size: 0.875rem; line-height: 1.5; color: var(--text-muted); margin-bottom: 12px; }
+  .inapp-wall-url { font-size: 0.8125rem; font-weight: 700; color: var(--khaki); letter-spacing: 0.01em; }
 
   /* Fact strip (one muted glass bar) */
   .fact-strip {
@@ -906,10 +918,15 @@
   </div>
 
   <div class="page">
-    <div id="inapp-banner" class="inapp-banner" hidden>
-      <p class="inapp-title">📱 You're inside Instagram's browser</p>
-      <p class="inapp-text">Its built-in browser blocks the Gmail button. For one-tap sending, tap <strong>⋯</strong> (top right) → <strong>Open in external browser</strong>. Or just use the copy buttons below — they work right here.</p>
-      <a id="open-chrome" class="mini-pill inapp-chrome" href="intent://jcolesrolemodel.github.io/#Intent;scheme=https;package=com.android.chrome;end" hidden>Open in Chrome</a>
+    <div id="inapp-wall" class="inapp-wall" hidden>
+      <div class="inapp-wall-card">
+        <p class="inapp-wall-emoji" aria-hidden="true">🚀</p>
+        <h2 class="inapp-wall-title">One quick step</h2>
+        <p class="inapp-wall-text">Instagram's built-in browser blocks the send button on this page. Open it in your real browser and everything works — the report email opens ready to send.</p>
+        <a id="open-browser" class="send-btn inapp-wall-btn" href="intent://jcolesrolemodel.github.io/#Intent;scheme=https;end">Open in my browser</a>
+        <p class="inapp-wall-ios">On iPhone: tap <strong>⋯</strong> in the top-right corner, then <strong>Open in external browser</strong>.</p>
+        <p class="inapp-wall-url">jcolesrolemodel.github.io</p>
+      </div>
     </div>
     <header class="hero-copy">
       <h1>She teaches agents to fake a house fire.</h1>
@@ -1028,16 +1045,21 @@ Thank you,
 const GMAIL_APP_URL = 'googlegmail://co?to=DORA_Insurance%40state.co.us&subject=Producer%20conduct%20concern%20-%20Kayce%20Higgins%2C%20NPN%2022209528&body=Hello%2C%0A%0AI%20am%20writing%20to%20report%20conduct%20by%20Colorado%20life%20insurance%20producer%20Kayce%20Higgins%20%28NPN%2022209528%2C%20affiliated%20with%20Freedom%20Life%20Sales%29.%0A%0AOn%20December%204%2C%202026%2C%20she%20posted%20public%20instructional%20videos%20on%20Instagram%20%28%40kaycesells%29%20teaching%20other%20agents%20how%20to%20bypass%20Google%20call%20screening%3A%20when%20the%20screening%20service%20asks%20for%20her%20name%2C%20she%20falsely%20claims%20a%20consumer%27s%20house%20is%20on%20fire%20%28%22Gregory%2C%20your%20house%2C%20it%27s%20on%20fire%22%29%2C%20then%20pitches%20life%20insurance%20once%20the%20alarmed%20consumer%20answers.%0A%0AThe%20videos%3A%0Ahttps%3A%2F%2Fwww.instagram.com%2Freel%2FDgiwDzZNiAK%2F%0Ahttps%3A%2F%2Fwww.instagram.com%2Freel%2FDgislpuNDbG%2F%0A%0AI%20have%20also%20saved%20a%20full%20screen%20recording%20of%20both%20posts%2C%20so%20the%20evidence%20is%20preserved%20even%20if%20she%20deletes%20the%20originals%3A%0Ahttps%3A%2F%2Fdrive.google.com%2Ffile%2Fd%2F1PG2eydegaAF-9ZMWuEYajTcLq1XPReq8%2Fview%0A%0ATeaching%20producers%20to%20use%20a%20fake%20emergency%20to%20defeat%20a%20consumer%27s%20call%20screening%20is%20a%20deceptive%20practice%20in%20the%20business%20of%20insurance.%20Please%20review%20her%20conduct.%0A%0AThank%20you%2C%0A%5BYour%20name%5D';
 const GMAIL_WEB_URL = 'https://mail.google.com/mail/?view=cm&fs=1&to=DORA_Insurance%40state.co.us&su=Producer%20conduct%20concern%20-%20Kayce%20Higgins%2C%20NPN%2022209528&body=Hello%2C%0A%0AI%20am%20writing%20to%20report%20conduct%20by%20Colorado%20life%20insurance%20producer%20Kayce%20Higgins%20%28NPN%2022209528%2C%20affiliated%20with%20Freedom%20Life%20Sales%29.%0A%0AOn%20December%204%2C%202026%2C%20she%20posted%20public%20instructional%20videos%20on%20Instagram%20%28%40kaycesells%29%20teaching%20other%20agents%20how%20to%20bypass%20Google%20call%20screening%3A%20when%20the%20screening%20service%20asks%20for%20her%20name%2C%20she%20falsely%20claims%20a%20consumer%27s%20house%20is%20on%20fire%20%28%22Gregory%2C%20your%20house%2C%20it%27s%20on%20fire%22%29%2C%20then%20pitches%20life%20insurance%20once%20the%20alarmed%20consumer%20answers.%0A%0AThe%20videos%3A%0Ahttps%3A//www.instagram.com/reel/DgiwDzZNiAK/%0Ahttps%3A//www.instagram.com/reel/DgislpuNDbG/%0A%0AI%20have%20also%20saved%20a%20full%20screen%20recording%20of%20both%20posts%2C%20so%20the%20evidence%20is%20preserved%20even%20if%20she%20deletes%20the%20originals%3A%0Ahttps%3A//drive.google.com/file/d/1PG2eydegaAF-9ZMWuEYajTcLq1XPReq8/view%0A%0ATeaching%20producers%20to%20use%20a%20fake%20emergency%20to%20defeat%20a%20consumer%27s%20call%20screening%20is%20a%20deceptive%20practice%20in%20the%20business%20of%20insurance.%20Please%20review%20her%20conduct.%0A%0AThank%20you%2C%0A%5BYour%20name%5D';
 
-// Detect social in-app browsers (Instagram / Facebook / TikTok), whose
-// built-in browsers block app deep links and new tabs.
+// Detect social in-app browsers (Instagram / Facebook / TikTok). Their
+// built-in browsers block the send flow, so those visitors get a wall:
+// the page is unusable until it is opened in the real browser
+// (Brian's ruling, Dec 11, 2026).
 const INAPP = /Instagram|FBAN|FBAV|FB_IAB|TikTok|musical_ly/i.test(navigator.userAgent);
 (() => {
   if (!INAPP) return;
-  const banner = document.getElementById('inapp-banner');
-  if (banner) banner.hidden = false;
+  const wall = document.getElementById('inapp-wall');
+  if (wall) wall.hidden = false;
+  document.body.style.overflow = 'hidden';
   if (/Android/i.test(navigator.userAgent)) {
-    const chromeBtn = document.getElementById('open-chrome');
-    if (chromeBtn) chromeBtn.hidden = false;
+    // Android can be bounced straight out to the default browser.
+    setTimeout(() => {
+      window.location.href = 'intent://jcolesrolemodel.github.io/#Intent;scheme=https;end';
+    }, 900);
   }
 })();
 
